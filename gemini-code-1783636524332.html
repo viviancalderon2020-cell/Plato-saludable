@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Plato Saludable de Guatemala - Juego Educativo</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --primary-color: #006c84;
+            --accent-color: #ffcc00;
+            --text-dark: #333;
+            --verde-verdura: #e2f0d9;
+            --verde-borde: #385723;
+            --rojo-proteina: #fce4d6;
+            --rojo-borde: #c65911;
+            --amarillo-cereal: #fff2cc;
+            --amarillo-borde: #d4a373;
+            --azul-bebida: #ddebf7;
+            --azul-borde: #1f4e78;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .selector-tiempo {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-color);
+            background-color: white;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 350px;
+            gap: 20px;
+            width: 100%;
+            max-width: 1300px;
+            align-items: start;
+        }
+
+        /* BANCO DE ALIMENTOS */
+        .banco-alimentos {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: 620px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .banco-alimentos h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            text-align: center;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            border: none;
+            background: #e9ecef;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .food-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-content: start;
+            padding: 5px;
+            border: 1px dashed #ccc;
+            border-radius: 6px;
+        }
+
+        .food-item {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 12px 8px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: grab;
+            font-size: 13px;
+            font-weight: 600;
+            user-select: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .food-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* CONTENEDOR CENTRAL: PLATO */
+        .canvas-plato {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 620px;
+            position: relative;
+        }
+
+        .plato-ui {
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 15px solid #e9ecef;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.15), 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .zona-drop {
+            position: absolute;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 15px;
+            align-content: start;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .zona-verduras {
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background-color: var(--verde-verdura);
+            border-right: 2px dashed var(--verde-borde);
+        }
+
+        .zona-proteinas {
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 50%;
+            background-color: var(--rojo-proteina);
+            border-bottom: 2px dashed var(--rojo-borde);
+        }
+
+        .zona-cereales {
+            bottom: 0;
+            right: 0;
+            width: 50%;
+            height: 50%;
+            background-color: var(--amarillo-cereal);
+        }
+
+        .etiqueta-plato {
+            position: absolute;
+            font-weight: bold;
+            font-size: 12px;
+            opacity: 0.5;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        .zona-bebida-container {
+            margin-top: 25px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .zona-bebida {
+            width: 100%;
+            max-width: 280px;
+            height: 70px;
+            background-color: var(--azul
